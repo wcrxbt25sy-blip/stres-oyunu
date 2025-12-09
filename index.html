@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seni Seviyorum, Sinirini Çıkar!</title>
+    <style>
+        /* CSS Kodları (Görünüm) */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #ffe6e6; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* MAVİ SEÇİM KUTUSUNU KALDIRMA KODU */
+        .game-area, .game-area *, body {
+            user-select: none; 
+            -webkit-user-select: none;
+            -moz-user-select: none;    
+            -ms-user-select: none;    
+        }
+        /* KALDIRMA KODU BİTTİ */
+
+        h1 {
+            color: #ff3366;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .score-board {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .game-area {
+            position: relative;
+            width: 320px;
+            height: 420px;
+            border: 8px solid #ff3366;
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: white;
+            cursor: crosshair; 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            transition: transform 0.05s ease-out;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            25% { transform: translate(-1px, 0px) rotate(-1deg); }
+            50% { transform: translate(1px, -1px) rotate(1deg); }
+            75% { transform: translate(-1px, 1px) rotate(-1deg); }
+            100% { transform: translate(1px, 1px) rotate(0deg); }
+        }
+
+        .shake-animation {
+            animation: shake 0.2s;
+        }
+
+        .target-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .splat {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            transform: translate(-50%, -50%); 
+            pointer-events: none;
+            animation: fadeIn 0.3s ease-out;
+            z-index: 10;
+        }
+
+        .splat img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap; 
+            gap: 10px;
+            max-width: 400px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        button {
+            border: none;
+            background: #ffcccc;
+            font-size: 24px;
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background: #ffaaaa;
+        }
+
+        button.active {
+            background: #ff3366; 
+            color: white;
+            box-shadow: 0 0 10px #ff3366;
+        }
+
+        .reset-btn {
+            margin-top: 15px;
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 12px 25px;
+        }
+        
+        .reset-btn:hover {
+            background-color: #45a049;
+        }
+
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            font-weight: 900;
+            color: #4CAF50;
+            text-shadow: 3px 3px 0 #fff;
+            display: none;
+            pointer-events: none;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body style="display: none;"> 
+
+    <h1>Aşkla Vur! (Stresini At)</h1>
+    <div class="score-board" id="scoreBoard">İsabet Sayısı: 0</div>
+
+    <div class="game-area" id="gameArea" onmousedown="startFire(event)" onmouseup="stopFire()">
+        <img src="ben.png" alt="Sevgilim" class="target-photo" id="photo">
+        <div class="message" id="loveMessage">YETER! Seni Affettim ❤️</div>
+    </div>
+
+    <div class="controls">
+        <button id="btnTomato" onclick="selectWeapon('tomato', this)" class="active">🍅</button>
+        <button id="btnEgg" onclick="selectWeapon('egg', this)">🥚</button>
+        <button id="btnWater" onclick="selectWeapon('water', this)">💧</button>
+        <button id="btnBanana" onclick="selectWeapon('banana', this)">🍌</button>
+        <button id="btnTrash" onclick="selectWeapon('trash', this)">📄</button>
+        <button onclick="selectWeapon('poo', this)">💩</button>
+
+        <button onclick="selectWeapon('pistol', this)"><img src="pistol_icon.png" alt="Tabanca" style="width: 30px; height: 30px;"></button>
+        <button onclick="selectWeapon('rifle', this)"><img src="rifle_icon.png" alt="Taramalı Tüfek" style="width: 30px; height: 30px;"></button>
+        <button onclick="selectWeapon('machinegun', this)"><img src="heavy_gun_icon.png" alt="Ağır Makineli Tüfek" style="width: 30px; height: 30px;"></button>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">YETER ARTIK, BARIŞALIM!</button>
+
+    <script>
+        // ----------------------------------------------------
+        // GİZLİLİK (ŞİFRE KORUMASI) KODU
+        // ----------------------------------------------------
+        // ŞİFRENİ BURADA DEĞİŞTİRMELİSİN!
+        const PASSWORD = "ASKIM"; // <--- BURADAKİ "ASKIM" YERİNE KENDİ ŞİFRENİ YAZ!
+        
+        function checkPassword() {
+            let attempt = prompt("Bu oyun sadece sana özel! Devam etmek için şifreyi gir:");
+            
+            if (attempt === PASSWORD) {
+                document.body.style.display = 'flex'; // Şifre doğruysa oyunu göster
+                return true;
+            } else if (attempt === null) {
+                // Kullanıcı iptal ettiğinde tekrar sorma, sadece kalsın
+                return false; 
+            }
+            // Şifre yanlışsa tekrar sor
+            alert("Yanlış şifre. Sadece sevgilinin bilmesi gerekiyor! 😉");
+            checkPassword(); 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+             checkPassword(); // Sayfa yüklendiğinde şifreyi sormaya başla
+        });
+        // ----------------------------------------------------
+        // OYUNUN KENDİ KODU BURADAN BAŞLIYOR
+        // ----------------------------------------------------
+
+        let currentWeapon = 'tomato';
+        let hitCount = 0;
+        let autoFireInterval; 
+
+        // Ateş etme hızı (milisaniye cinsinden)
+        const FIRING_RATE = { 
+            rifle: 100, 
+            machinegun: 50 
+        };
+
+        /* GÖRSEL VE SES AYARLARI -- DOSYA ADLARINI KONTROL ET! */
+        const WEAPON_ASSETS = {
+            tomato: { images: ['domates_1.png', 'domates_2.png', 'domates_3.png', 'domates_4.png'], sound: 'splat.mp3', size: 80, type: 'single' }, 
+            egg: { images: ['yumurta_lekesi.png'], sound: 'splat.mp3', size: 70, type: 'single' },
+            water: { images: ['su_lekesi.png'], sound: 'splat.mp3', size: 90, type: 'single' },
+            banana: { images: ['muz_kabugu.png'], sound: 'thud.mp3', size: 60, type: 'single' },
+            trash: { images: ['cop.png'], sound: 'thud.mp3', size: 50, type: 'single' },
+            poo: { images: ['kaka_lekesi.png'], sound: 'splat.mp3', size: 75, type: 'single' },
+            
+            // Ateşli Silahlar
+            pistol: { images: ['bullet_hole.png'], sound: 'pistol_shot.mp3', size: 40, type: 'single' },
+            rifle: { images: ['bullet_hole.png'], sound: 'burst_shot.mp3', size: 55, type: 'auto' }, 
+            machinegun: { images: ['bullet_hole.png'], sound: 'machine_gun.mp3', size: 70, type: 'auto' } 
+        };
+
+        const AUDIO_ASSETS = {
+            splat: 'splat.mp3',
+            thud: 'thud.mp3',
+            pistol_shot: 'pistol_shot.mp3',
+            burst_shot: 'burst_shot.mp3',
+            machine_gun: 'machine_gun.mp3',
+            win: 'win.mp3'
+        };
+
+        // Silah seçme fonksiyonu
+        function selectWeapon(weapon, btnElement) {
+            currentWeapon = weapon;
+            stopFire(); 
+
+            let buttons = document.querySelectorAll('.controls button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        // Vuruş efekti oluşturma (merkezi fonksiyon)
+        function createHitEffect(event) {
+            const gameArea = document.getElementById('gameArea');
+            const asset = WEAPON_ASSETS[currentWeapon];
+
+            const rect = gameArea.getBoundingClientRect();
+            const x = event && event.clientX ? event.clientX - rect.left : gameArea._lastX; 
+            const y = event && event.clientY ? event.clientY - rect.top : gameArea._lastY;
+
+            hitCount++;
+            document.getElementById('scoreBoard').innerText = `İsabet Sayısı: ${hitCount}`;
+
+            gameArea.classList.add('shake-animation');
+            setTimeout(() => {
+                gameArea.classList.remove('shake-animation');
+            }, 200);
+
+            const randomIndex = Math.floor(Math.random() * asset.images.length);
+            const imagePath = asset.images[randomIndex];
+
+            try {
+                const audio = new Audio(asset.sound);
+                audio.play().catch(e => console.log("Ses oynatma hatası:", e));
+             } catch (e) {
+                 console.error("Ses dosyası yüklenemedi:", asset.sound);
+             }
+
+            const splatDiv = document.createElement('div');
+            splatDiv.classList.add('splat');
+            splatDiv.style.width = asset.size + 'px';
+            splatDiv.style.height = asset.size + 'px';
+            
+            const splatImg = document.createElement('img');
+            splatImg.src = imagePath;
+            splatImg.alt = 'Vuruş';
+
+            const randomRotation = Math.random() * 360;
+            splatDiv.style.transform = `translate(-50%, -50%) rotate(${randomRotation}deg)`;
+            splatDiv.style.left = x + 'px';
+            splatDiv.style.top = y + 'px';
+            
+            splatDiv.appendChild(splatImg);
+            gameArea.appendChild(splatDiv);
+
+             setTimeout(() => {
+                splatDiv.remove();
+             }, 5000); 
+        }
+
+        // Ateş etmeyi başlatan fonksiyon
+        function startFire(event) {
+            if (event.target.closest('button')) {
+                return;
+            }
+
+            const asset = WEAPON_ASSETS[currentWeapon];
+            const gameArea = document.getElementById('gameArea');
+            
+            gameArea._lastX = event.clientX - gameArea.getBoundingClientRect().left;
+            gameArea._lastY = event.clientY - gameArea.getBoundingClientRect().top;
+            
+            if (asset.type === 'single') {
+                createHitEffect(event);
+            } else if (asset.type === 'auto') {
+                createHitEffect(event);
+
+                autoFireInterval = setInterval(() => {
+                    createHitEffect(null); 
+                }, FIRING_RATE[currentWeapon]);
+            }
+        }
+
+        // Ateş etmeyi durduran fonksiyon
+        function stopFire() {
+            if (autoFireInterval) {
+                clearInterval(autoFireInterval);
+                autoFireInterval = null;
+            }
+        }
+        
+        // Otomatik ateş sırasında fare konumunu takip eden fonksiyon (Hareket Takibi)
+        document.getElementById('gameArea').addEventListener('mousemove', function(event) {
+            if (autoFireInterval) {
+                 const gameArea = document.getElementById('gameArea');
+                 const rect = gameArea.getBoundingClientRect();
+                 
+                 gameArea._lastX = event.clientX - rect.left;
+                 gameArea._lastY = event.clientY - rect.top;
+            }
+        });
+
+        // Temizleme fonksiyonu
+        function resetGame() {
+            const splats = document.querySelectorAll('.splat');
+            splats.forEach(splat => splat.remove());
+            
+            hitCount = 0;
+            document.getElementById('scoreBoard').innerText = `İsabet Sayısı: 0`;
+
+            const msg = document.getElementById('loveMessage');
+            msg.style.display = 'block';
+
+            try {
+                const audio = new Audio(AUDIO_ASSETS.win);
+                audio.play().catch(e => console.log("Ses oynatma hatası:", e));
+             } catch (e) {
+                 console.error("Win ses dosyası yüklenemedi.");
+             }
+
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 3000);
+        }
+
+        // İlk silahı ayarla (Eskiden buradaydı, şimdi DOMContentLoaded içinde çağrılıyor)
+        
+    </script>
+
+</body>
+</html>
