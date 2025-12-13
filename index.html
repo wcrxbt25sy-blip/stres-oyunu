@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Seni Seviyorum, Sinirini Çıkar!</title>
+    
     <style>
-        /* CSS Kodları (Görünüm) */
+        /* GENEL VE OYUN STİLLERİ */
         body {
             font-family: 'Comic Sans MS', cursive, sans-serif;
             background-color: #ffe6e6; 
@@ -18,14 +19,12 @@
             overflow: hidden;
         }
 
-        /* MAVİ SEÇİM KUTUSUNU KALDIRMA KODU */
         .game-area, .game-area *, body {
             user-select: none; 
             -webkit-user-select: none;
             -moz-user-select: none;    
             -ms-user-select: none;    
         }
-        /* KALDIRMA KODU BİTTİ */
 
         h1 {
             color: #ff3366;
@@ -53,25 +52,41 @@
             transition: transform 0.05s ease-out;
         }
 
-        @keyframes shake {
-            0% { transform: translate(1px, 1px) rotate(0deg); }
-            25% { transform: translate(-1px, 0px) rotate(-1deg); }
-            50% { transform: translate(1px, -1px) rotate(1deg); }
-            75% { transform: translate(-1px, 1px) rotate(-1deg); }
-            100% { transform: translate(1px, 1px) rotate(0deg); }
+        /* --- FOTOĞRAF CANLANMA ANİMASYONLARI --- */
+        
+        /* 1. Canı Acıma Efekti (Kızarma ve Büzüşme) */
+        @keyframes painEffect {
+            0% { filter: sepia(1) hue-rotate(-50deg) saturate(5); transform: scale(0.95); }
+            50% { filter: sepia(1) hue-rotate(-50deg) saturate(5); transform: scale(0.95); }
+            100% { filter: none; transform: scale(1); }
         }
 
-        .shake-animation {
-            animation: shake 0.2s;
+        /* 2. Sersemleme Efekti (Bulanıklık ve Sağa Sola Kayma) */
+        @keyframes dizzyEffect {
+            0% { filter: blur(4px); transform: translateX(5px); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { filter: none; transform: translateX(0); }
         }
+
+        /* Animasyon Sınıfları */
+        .anim-pain {
+            animation: painEffect 0.3s ease-out;
+        }
+        .anim-dizzy {
+            animation: dizzyEffect 0.4s ease-in-out;
+        }
+        /* --- ANİMASYON SONU --- */
 
         .target-photo {
             width: 100%;
             height: 100%;
             object-fit: cover;
             pointer-events: none;
+            transition: filter 0.1s, transform 0.1s;
         }
-
+        
         .splat {
             position: absolute;
             width: 70px;
@@ -155,20 +170,145 @@
             text-align: center;
             z-index: 100;
         }
+
+        /* SOHBET KUTUSU VE BALONCUK STİLLERİ */
+        .chat-start-btn {
+            position: fixed; 
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #ff3366;
+            color: white;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transition: transform 0.2s;
+            z-index: 500; 
+        }
+
+        .chat-container {
+            position: fixed;
+            bottom: 90px; 
+            right: 20px;
+            width: 320px;
+            height: 400px; 
+            border: 3px solid #ff3366;
+            border-radius: 15px;
+            display: none; 
+            flex-direction: column;
+            overflow: hidden;
+            background-color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            z-index: 500;
+        }
+
+        .chat-log {
+            flex-grow: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background-color: #fff0f5; 
+            font-size: 14px;
+        }
+
+        /* Tüm Mesaj Baloncukları İçin Ortak Ayar (Sola Hizalı) */
+        .chat-log p {
+            margin: 10px 10px 10px 45px !important; /* Soldan boşluk (Avatar için) */
+            padding: 10px 15px;
+            border-radius: 25px; 
+            position: relative;
+            line-height: 1.4;
+            max-width: 80%;
+            color: #333; 
+            align-self: flex-start !important; 
+            margin-right: auto !important;
+            margin-left: 45px !important; 
+        }
+
+        /* Avatar Resmi Ayarları */
+        .avatar {
+            position: absolute;
+            width: 30px; 
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: none; 
+            z-index: 1;
+            /* Avatarı baloncuğun soluna sabitleme */
+            left: -40px !important; 
+            right: auto !important;
+            top: 0 !important;
+            transform: translateY(0) !important;
+        }
+        
+        /* Kullanıcı Mesaj Rengi */
+        .user-message {
+            background-color: #ffcccc; 
+        }
+
+        /* Bot Mesaj Rengi */
+        .bot-message {
+            background-color: #d1f7d1; 
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ff3366;
+            flex-wrap: wrap; 
+        }
+
+        #userInput {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ffcccc;
+            border-radius: 5px;
+            margin-right: 5px;
+            width: 100%;
+            margin-bottom: 5px;
+            background-color: white;
+            color: #333;
+        }
+        
+        .chat-buttons {
+            display: flex;
+            width: 100%;
+            gap: 5px;
+            justify-content: center; 
+        }
+        
+        .chat-buttons button {
+            flex: 1;
+            padding: 8px 10px;
+            font-size: 14px;
+            border-radius: 5px;
+            background-color: #ff3366;
+            color: white;
+        }
+        .chat-buttons button:hover {
+            background-color: #cc0033;
+            transform: scale(1.05);
+        }
+
     </style>
 </head>
 
-<body style="display: none;"> 
+<body> 
 
     <h1>Aşkla Vur! (Stresini At)</h1>
     <div class="score-board" id="scoreBoard">İsabet Sayısı: 0</div>
 
     <div class="game-area" id="gameArea" onmousedown="startFire(event)" onmouseup="stopFire()">
-        <img src="ben.png" alt="Sevgilim" class="target-photo" id="photo">
+        <img src="ben.png" alt="Sevgilim" class="target-photo" id="photo"> 
+        
         <div class="message" id="loveMessage">YETER! Seni Affettim ❤️</div>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="controls"> 
         <button id="btnTomato" onclick="selectWeapon('tomato', this)" class="active">🍅</button>
         <button id="btnEgg" onclick="selectWeapon('egg', this)">🥚</button>
         <button id="btnWater" onclick="selectWeapon('water', this)">💧</button>
@@ -181,48 +321,91 @@
         <button onclick="selectWeapon('machinegun', this)"><img src="heavy_gun_icon.png" alt="Ağır Makineli Tüfek" style="width: 30px; height: 30px;"></button>
     </div>
 
-    <button class="reset-btn" onclick="resetGame()">YETER ARTIK, BARIŞALIM!</button>
+    <button class="reset-btn" onclick="clearSplats()">TEMİZLE</button>
+    
+    <div class="chat-start-btn" onclick="toggleChat()">💌</div>
+
+
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Gönlümü Al..." onkeydown="if(event.key === 'Enter') sendChat('text')">
+            <div class="chat-buttons">
+                <button onclick="sendChat('text')">💌 Metin Gönder</button>
+            </div>
+        </div>
+    </div>
+
 
     <script>
         // ----------------------------------------------------
-        // GİZLİLİK (ŞİFRE KORUMASI) KODU
+        // LÜTFEN BU ALANLARI DOLDURUN
         // ----------------------------------------------------
-        // ŞİFRENİ BURADA DEĞİŞTİRMELİSİN!
-        const PASSWORD = "ASKIM"; // <--- BURADAKİ "ASKIM" YERİNE KENDİ ŞİFRENİ YAZ!
         
+        // 2. DEĞİŞTİR: ŞİFRE
+        const PASSWORD = "ASKIM"; 
+        
+        // 3. DEĞİŞTİR: DİSCORD WEBHOOK URL
+        const YOUR_WEBHOOK_URL = 'https://discord.com/api/webhooks/1448061340529852526/YwgR14Usi6waSnux_edQdF-LeApNPs6erLUrtxv9C60KWjSzYb8NPFxHCd5EqsyPnoGw'; 
+
+        // 4. DEĞİŞTİR: AVATAR İSİMLERİ
+        const USER_AVATAR_URL = "sevgili_avatar.png"; 
+        const BOT_AVATAR_URL = "senin_avatar.png"; 
+
+        // ----------------------------------------------------
+        // KOD MANTIĞI
+        // ----------------------------------------------------
+
         function checkPassword() {
             let attempt = prompt("Bu oyun sadece sana özel! Devam etmek için şifreyi gir:");
             
             if (attempt === PASSWORD) {
-                document.body.style.display = 'flex'; // Şifre doğruysa oyunu göster
+                document.body.style.display = 'flex'; 
+                
+                // ŞİFRE DOĞRU GİRİLİNCE DİSCORD'A BİLDİRİM GÖNDER
+                sendLoginNotification();
+                
                 return true;
             } else if (attempt === null) {
-                // Kullanıcı iptal ettiğinde tekrar sorma, sadece kalsın
                 return false; 
+            } else {
+                 alert("Yanlış şifre. Sadece sevgilinin bilmesi gerekiyor! 😉");
+                 checkPassword(); 
             }
-            // Şifre yanlışsa tekrar sor
-            alert("Yanlış şifre. Sadece sevgilinin bilmesi gerekiyor! 😉");
-            checkPassword(); 
+        }
+        
+        // GİRİŞ BİLDİRİM FONKSİYONU
+        function sendLoginNotification() {
+            if (!YOUR_WEBHOOK_URL) return;
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('tr-TR');
+            const dateString = now.toLocaleDateString('tr-TR');
+
+            const payload = {
+                content: `🚨 **ALARM! GİRİŞ TESPİT EDİLDİ!** 🚨\nSevgilin şu an (${timeString} - ${dateString}) siteye giriş yaptı ve oyuna başladı! Hazır ol!`,
+                username: "Site Bekçisi",
+                avatar_url: "https://cdn-icons-png.flaticon.com/512/1022/1022319.png" 
+            };
+
+            fetch(YOUR_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            }).catch(e => console.error("Giriş bildirimi hatası:", e));
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-             checkPassword(); // Sayfa yüklendiğinde şifreyi sormaya başla
+             checkPassword();
         });
-        // ----------------------------------------------------
-        // OYUNUN KENDİ KODU BURADAN BAŞLIYOR
-        // ----------------------------------------------------
-
+        
         let currentWeapon = 'tomato';
         let hitCount = 0;
         let autoFireInterval; 
+        let chatInitialized = false; 
 
-        // Ateş etme hızı (milisaniye cinsinden)
-        const FIRING_RATE = { 
-            rifle: 100, 
-            machinegun: 50 
-        };
+        const FIRING_RATE = { rifle: 100, machinegun: 50 };
 
-        /* GÖRSEL VE SES AYARLARI -- DOSYA ADLARINI KONTROL ET! */
         const WEAPON_ASSETS = {
             tomato: { images: ['domates_1.png', 'domates_2.png', 'domates_3.png', 'domates_4.png'], sound: 'splat.mp3', size: 80, type: 'single' }, 
             egg: { images: ['yumurta_lekesi.png'], sound: 'splat.mp3', size: 70, type: 'single' },
@@ -230,8 +413,6 @@
             banana: { images: ['muz_kabugu.png'], sound: 'thud.mp3', size: 60, type: 'single' },
             trash: { images: ['cop.png'], sound: 'thud.mp3', size: 50, type: 'single' },
             poo: { images: ['kaka_lekesi.png'], sound: 'splat.mp3', size: 75, type: 'single' },
-            
-            // Ateşli Silahlar
             pistol: { images: ['bullet_hole.png'], sound: 'pistol_shot.mp3', size: 40, type: 'single' },
             rifle: { images: ['bullet_hole.png'], sound: 'burst_shot.mp3', size: 55, type: 'auto' }, 
             machinegun: { images: ['bullet_hole.png'], sound: 'machine_gun.mp3', size: 70, type: 'auto' } 
@@ -246,28 +427,45 @@
             win: 'win.mp3'
         };
 
-        // Silah seçme fonksiyonu
         function selectWeapon(weapon, btnElement) {
             currentWeapon = weapon;
             stopFire(); 
-
             let buttons = document.querySelectorAll('.controls button');
             buttons.forEach(btn => btn.classList.remove('active'));
             btnElement.classList.add('active');
         }
 
-        // Vuruş efekti oluşturma (merkezi fonksiyon)
+        // --- FOTOĞRAF CANLANMA FONKSİYONU ---
+        function applyReactionEffect() {
+            const photo = document.getElementById('photo');
+            
+            // Eski animasyonu sil
+            photo.classList.remove('anim-pain', 'anim-dizzy');
+            void photo.offsetWidth; // CSS Reflow (Animasyonu resetlemek için)
+
+            const rand = Math.random();
+            if (rand < 0.4) {
+                // %40 ihtimalle Canı Yansın
+                photo.classList.add('anim-pain');
+            } else if (rand < 0.7) {
+                // %30 ihtimalle Sersemlesin
+                photo.classList.add('anim-dizzy');
+            }
+        }
+
         function createHitEffect(event) {
             const gameArea = document.getElementById('gameArea');
             const asset = WEAPON_ASSETS[currentWeapon];
-
             const rect = gameArea.getBoundingClientRect();
             const x = event && event.clientX ? event.clientX - rect.left : gameArea._lastX; 
             const y = event && event.clientY ? event.clientY - rect.top : gameArea._lastY;
 
             hitCount++;
             document.getElementById('scoreBoard').innerText = `İsabet Sayısı: ${hitCount}`;
-
+            
+            // Animasyonu uygula
+            applyReactionEffect();
+            
             gameArea.classList.add('shake-animation');
             setTimeout(() => {
                 gameArea.classList.remove('shake-animation');
@@ -305,30 +503,26 @@
              }, 5000); 
         }
 
-        // Ateş etmeyi başlatan fonksiyon
         function startFire(event) {
-            if (event.target.closest('button')) {
+            if (event.target !== document.getElementById('gameArea') && event.target !== document.getElementById('photo')) {
                 return;
             }
-
             const asset = WEAPON_ASSETS[currentWeapon];
             const gameArea = document.getElementById('gameArea');
-            
-            gameArea._lastX = event.clientX - gameArea.getBoundingClientRect().left;
-            gameArea._lastY = event.clientY - gameArea.getBoundingClientRect().top;
+            const rect = gameArea.getBoundingClientRect();
+            gameArea._lastX = event.clientX - rect.left;
+            gameArea._lastY = event.clientY - rect.top;
             
             if (asset.type === 'single') {
                 createHitEffect(event);
             } else if (asset.type === 'auto') {
                 createHitEffect(event);
-
                 autoFireInterval = setInterval(() => {
                     createHitEffect(null); 
                 }, FIRING_RATE[currentWeapon]);
             }
         }
 
-        // Ateş etmeyi durduran fonksiyon
         function stopFire() {
             if (autoFireInterval) {
                 clearInterval(autoFireInterval);
@@ -336,43 +530,192 @@
             }
         }
         
-        // Otomatik ateş sırasında fare konumunu takip eden fonksiyon (Hareket Takibi)
         document.getElementById('gameArea').addEventListener('mousemove', function(event) {
             if (autoFireInterval) {
                  const gameArea = document.getElementById('gameArea');
                  const rect = gameArea.getBoundingClientRect();
-                 
                  gameArea._lastX = event.clientX - rect.left;
                  gameArea._lastY = event.clientY - rect.top;
             }
         });
 
-        // Temizleme fonksiyonu
-        function resetGame() {
+        function clearSplats() {
             const splats = document.querySelectorAll('.splat');
             splats.forEach(splat => splat.remove());
-            
             hitCount = 0;
             document.getElementById('scoreBoard').innerText = `İsabet Sayısı: 0`;
+            document.getElementById('photo').style.opacity = '1';
+            document.getElementById('controls').style.display = 'flex';
+        }
+        
+        function toggleChat() {
+            const chatBox = document.getElementById('chatContainer');
+            const isVisible = chatBox.style.display === 'flex';
 
-            const msg = document.getElementById('loveMessage');
-            msg.style.display = 'block';
-
-            try {
-                const audio = new Audio(AUDIO_ASSETS.win);
-                audio.play().catch(e => console.log("Ses oynatma hatası:", e));
-             } catch (e) {
-                 console.error("Win ses dosyası yüklenemedi.");
-             }
-
-            setTimeout(() => {
-                msg.style.display = 'none';
-            }, 3000);
+            if (isVisible) {
+                chatBox.style.display = 'none';
+            } else {
+                chatBox.style.display = 'flex';
+                if (!chatInitialized) {
+                    setTimeout(() => {
+                        displayMessage('bot', 'her ne mallık eşeklik ettiysem içini buraya dök baskalarına dökmekten iyidir eheheh, ne aptallık yaptıysam bana ne demek istiyorsan burdan söyle');
+                        chatInitialized = true;
+                    }, 500);
+                    try {
+                        const audio = new Audio(AUDIO_ASSETS.win);
+                        audio.play().catch(e => console.log("Ses oynatma hatası:", e));
+                     } catch (e) {
+                         console.error("Win ses dosyası yüklenemedi.");
+                     }
+                }
+            }
         }
 
-        // İlk silahı ayarla (Eskiden buradaydı, şimdi DOMContentLoaded içinde çağrılıyor)
-        
-    </script>
+        function displayMessage(sender, text) {
+            const chatLog = document.getElementById('chatLog');
+            const p = document.createElement('p');
+            let avatarUrl = sender === 'bot' ? BOT_AVATAR_URL : USER_AVATAR_URL;
+            p.classList.add(sender === 'bot' ? 'bot-message' : 'user-message');
+            
+            if (text.includes('YAŞASIN! Barıştık')) {
+                p.style.backgroundColor = '#ff69b4';
+                p.style.color = 'white';
+                p.innerHTML = `**${text}**`;
+            } else {
+                 p.innerText = text;
+            }
+            
+            const avatarImg = document.createElement('img');
+            avatarImg.src = avatarUrl;
+            avatarImg.alt = 'Avatar';
+            avatarImg.classList.add('avatar');
+            p.appendChild(avatarImg);
 
+            chatLog.appendChild(p);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            if (document.getElementById('typingIndicator')) {
+                return; 
+            }
+            const chatLog = document.getElementById('chatLog');
+            const p = document.createElement('p');
+            p.id = 'typingIndicator';
+            p.classList.add('bot-message');
+            p.innerText = '... yazıyor';
+            p.style.fontStyle = 'italic';
+            p.style.backgroundColor = '#d1f7d1'; 
+            
+            const avatarImg = document.createElement('img');
+            avatarImg.src = BOT_AVATAR_URL;
+            avatarImg.alt = 'Avatar';
+            avatarImg.classList.add('avatar');
+            p.appendChild(avatarImg);
+
+            chatLog.appendChild(p);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+        
+        function sendToWebhook(message) {
+            if (!YOUR_WEBHOOK_URL) {
+                console.warn('Webhook URL ayarlanmadı. Mesajlar size gönderilemiyor.');
+                return;
+            }
+            const payload = {
+                content: `**AŞKIM MESAJI GELDİ:**\n> "${message}"`,
+                username: "Gizli Casus Bot",
+                avatar_url: "https://i.ibb.co/68fKx8f/spy-icon.png" 
+            };
+            fetch(YOUR_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            }).then(response => {
+                if (!response.ok) { console.error('Webhook gönderme hatası:', response.statusText); }
+            }).catch(error => { console.error('Webhook sırasında ağ hatası:', error); });
+        }
+        
+        function sendChat(type) {
+            const input = document.getElementById('userInput');
+            const sendButtons = document.querySelectorAll('.chat-buttons button');
+            const userText = input.value.trim(); 
+            const userTextLower = userText.toLowerCase();
+            const DELAY_TIME = Math.floor(Math.random() * (12000 - 8000 + 1)) + 8000; 
+            
+            if (userText === '') return;
+            
+            input.disabled = true;
+            sendButtons.forEach(btn => btn.disabled = true);
+
+            // CASUS MODU: !yaz komutu ile sen cevap ver
+            if (userText.toLowerCase().startsWith('!yaz ')) {
+                const manualResponse = userText.substring(5).trim();
+                input.value = ''; 
+                showTypingIndicator();
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    displayMessage('bot', manualResponse); 
+                    input.disabled = false;
+                    sendButtons.forEach(btn => btn.disabled = false);
+                }, 3000); 
+                return; 
+            }
+            
+            // WEBHOOK'A GÖNDER
+            sendToWebhook(userText); 
+            
+            displayMessage('user', userText); 
+            input.value = ''; 
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                input.disabled = false;
+                sendButtons.forEach(btn => btn.disabled = false);
+                hideTypingIndicator();
+
+                let botResponse = '';
+                
+                // BOTUN OTOMATİK CEVAPLARI
+                const INSULT_WORDS = ['mal', 'aptal', 'salağım', 'gerizekalı', 'eşek', 'salak', 'odun', 'öküz', 'bön', 'gerzek', 'dangalak', 'manyaksın', 'lan', 'siktir', 'hassiktir', 'hassas', 'bok', 'piç'];
+                const SITEM_WORDS = ['neden böyle', 'neden beni üzdün', 'üzdün', 'üzüyosun', 'bana bunu', 'bu sana yakıştı'];
+                const ROMANTIK_WORDS = ['seni seviyorum', 'kalbini kırdım', 'sen benim']; 
+                const SUCCESS_WORDS = ['tamam', 'barışalım', 'affettim', 'söz', 'olur'];
+                const REJECTION_WORDS = ['hayır', 'olmaz', 'yok', 'affetmiyorum', 'git'];
+
+                if (SUCCESS_WORDS.some(word => userTextLower.includes(word))) {
+                    botResponse = 'YAŞASIN! Barıştık demek! Bu dünya üzerindeki en güzel haber bu. Seni çok seviyorum ve bir daha üzmemek için elimden gelen her şeyi yapacağım.';
+                    document.getElementById('userInput').disabled = true; 
+                    document.querySelector('.chat-buttons').style.display = 'none';
+                    document.getElementById('loveMessage').style.display = 'block'; 
+                
+                } else if (REJECTION_WORDS.some(word => userTextLower.includes(word))) {
+                    botResponse = 'Peki o zaman ne yapmamı istiyorsun? Bir şans daha vermeyecek misin? Sana kendimi affettirene kadar konuşmaya devam edeceğim!';
+                } else if (ROMANTIK_WORDS.some(word => userTextLower.includes(word))) {
+                    botResponse = 'Lütfen, bu güzel sözleri söylerken bile kalbinin ne kadar kırık olduğunu hissediyorum. Ne olur bana bir yol göster.';
+                } else if (INSULT_WORDS.some(word => userTextLower.includes(word))) {
+                    botResponse = 'Haklısın, ben tam bir aptalım ve o aptal benim. Ama bu aptalın sana ne kadar aşık olduğunu unutma.';
+                } else if (SITEM_WORDS.some(word => userTextLower.includes(word))) {
+                    botResponse = 'Bana ne kadar kızgın olduğunu biliyorum. Lütfen ne yapmam gerektiğini açıkla. Sadece oturup beklemek beni mahvediyor.';
+                } else { 
+                    const DEFAULT_RESPONSES = [
+                        'benimle şimdi barışmaya var mısın gel beraber konuşıp çözüp halledelim',
+                        'Biliyorum çok kızgınsın ama lütfen sadece bir kelime söyle, ne yapayım?', 
+                        'Şu an dünyadaki en şanssız ama aynı zamanda sana sahip olduğu için en şanslı kişiyim. Lütfen bu işkenceyi bitirelim.'
+                    ];
+                    const randomIndex = Math.floor(Math.random() * DEFAULT_RESPONSES.length);
+                    botResponse = DEFAULT_RESPONSES[randomIndex];
+                }
+                displayMessage('bot', botResponse);
+            }, DELAY_TIME); 
+        }
+    </script>
 </body>
 </html>
